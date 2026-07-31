@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanks Blitz - Помощник по тактикам</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            outline: none;
+        }
+
+        #searchInput::placeholder {
+            color: #999;
+        }
+
+        #searchBtn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            background: #ff6b35;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        #searchBtn:hover {
+            background: #ff8555;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+        }
+
+        #searchBtn:active {
+            transform: translateY(0);
+        }
+
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .quick-tag {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .quick-tag:hover {
+            background: rgba(255,107,53,0.6);
+            transform: scale(1.05);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .filter-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .results {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .result-type {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .type-tactic { background: rgba(255,107,53,0.8); }
+        .type-map { background: rgba(46,204,113,0.8); }
+        .type-tank { background: rgba(52,152,219,0.8); }
+        .type-equipment { background: rgba(155,89,182,0.8); }
+        .type-consumable { background: rgba(241,196,15,0.8); color: #333; }
+
+        .result-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .nation-flag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            background: rgba(0,0,0,0.3);
+            margin-left: 5px;
+        }
+
+        .result-description {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .tank-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-name {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .result-tips {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .result-tips h4 {
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .result-tips ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .result-tips li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .result-tips li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #ff6b35;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 1.2em;
+            opacity: 0.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .category-tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .category-tab.active {
+            background: rgba(255,107,53,0.8);
+            border-color: #ffd700;
+        }
+
+        .category-tab:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            #searchBtn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Tanks Blitz</h1>
+            <p class="subtitle">Помощник по тактикам, технике и картам</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTactics">0</div>
+                <div class="stat-label">Тактик</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalMaps">0</div>
+                <div class="stat-label">Карт</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalTanks">0</div>
+                <div class="stat-label">Танков</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalEquipment">0</div>
+                <div class="stat-label">Оборудования</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalConsumables">0</div>
+                <div class="stat-label">Расходников</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Введите название тактики, карты или танка...">
+                <button id="searchBtn" type="button">🔍 Найти</button>
+            </div>
+
+            <div class="quick-tags" id="quickTags"></div>
+
+            <div class="category-tabs" id="categoryTabs">
+                <div class="category-tab active" data-category="all">📋 Все</div>
+                <div class="category-tab" data-category="tactic">⚔️ Тактики</div>
+                <div class="category-tab" data-category="map">🗺️ Карты</div>
+                <div class="category-tab" data-category="tank">🛡️ Техника</div>
+                <div class="category-tab" data-category="equipment">🔧 Оборудование</div>
+                <div class="category-tab" data-category="consumable">🧰 Расходники</div>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Тип техники</label>
+                    <select id="tankType">
+                        <option value="">Все типы</option>
+                        <option value="light">Лёгкий танк</option>
+                        <option value="medium">Средний танк</option>
+                        <option value="heavy">Тяжёлый танк</option>
+                        <option value="td">ПТ-САУ</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Нация</label>
+                    <select id="nation">
+                        <option value="">Все нации</option>
+                        <option value="ussr">СССР</option>
+                        <option value="germany">Германия</option>
+                        <option value="usa">США</option>
+                        <option value="uk">Великобритания</option>
+                        <option value="france">Франция</option>
+                        <option value="japan">Япония</option>
+                        <option value="china">Китай</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Уровень</label>
+                    <select id="tier">
+                        <option value="">Все уровни</option>
+                        <option value="1-3">1-3</option>
+                        <option value="4-6">4-6</option>
+                        <option value="7-8">7-8</option>
+                        <option value="9-10">9-10</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Тип тактики</label>
+                    <select id="tacticType">
+                        <option value="">Все тактики</option>
+                        <option value="attack">Атака</option>
+                        <option value="defense">Оборона</option>
+                        <option value="flank">Фланг</option>
+                        <option value="support">Поддержка</option>
+                        <option value="recon">Разведка</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        const database = [
+            // === ТАКТИКИ ===
+            {
+                id: 1,
+                title: "Атака фланга лёгкими танками",
+                type: "tactic",
+                tankType: "light",
+                tier: "1-3",
+                tacticType: "flank",
+                description: "Быстрый прорыв по флангу с использованием скорости лёгких танков для обхода противника и захвата ключевых позиций.",
+                tips: [
+                    "Используйте кусты для маскировки во время движения",
+                    "Не задерживайтесь на одной позиции",
+                    "Координируйте действия с командой",
+                    "Цельтесь в гусеницы и модули"
+                ]
+            },
+            {
+                id: 2,
+                title: "Оборона базы тяжёлыми танками",
+                type: "tactic",
+                tankType: "heavy",
+                tier: "7-8",
+                tacticType: "defense",
+                description: "Удержание ключевых позиций с использованием толстой лобовой брони тяжёлых танков. Идеально для карт с узкими проходами.",
+                tips: [
+                    "Используйте рельеф для дополнительной защиты",
+                    "Держите ромб для увеличения угла наклона брони",
+                    "Не отступайте без крайней необходимости",
+                    "Поддерживайте союзников огнём"
+                ]
+            },
+            {
+                id: 3,
+                title: "Снайперская позиция ПТ-САУ",
+                type: "tactic",
+                tankType: "td",
+                tier: "9-10",
+                tacticType: "support",
+                description: "Занятие дальней позиции с хорошим обзором и ведение огня на расстоянии. Максимальное использование камуфляжа.",
+                tips: [
+                    "Выбирайте позицию с несколькими путями отступления",
+                    "Используйте оборудование на обзор и маскировку",
+                    "Не стреляйте без необходимости - сохраняйте маскировку",
+                    "Координируйте действия с разведчиками"
+                ]
+            },
+            {
+                id: 4,
+                title: "Прорыв средних танков",
+                type: "tactic",
+                tankType: "medium",
+                tier: "4-6",
+                tacticType: "attack",
+                description: "Быстрое продвижение к ключевым точкам карты с использованием баланса скорости и огневой мощи средних танков.",
+                tips: [
+                    "Двигайтесь от укрытия к укрытию",
+                    "Используйте скорость для смены позиций",
+                    "Поддерживайте лёгкие танки в разведке",
+                    "Избегайте лобовых столкновений с тяжёлыми танками"
+                ]
+            },
+            {
+                id: 5,
+                title: "Тактика 'Клещи'",
+                type: "tactic",
+                tankType: "medium",
+                tier: "4-6",
+                tacticType: "attack",
+                description: "Координированная атака с двух флангов для окружения противника. Требует хорошей коммуникации в команде.",
+                tips: [
+                    "Синхронизируйте атаку с командой",
+                    "Не начинайте атаку в одиночку",
+                    "Цельтесь в борт и корму противника",
+                    "Используйте численное преимущество"
+                ]
+            },
+            {
+                id: 6,
+                title: "Тактика 'Ромб'",
+                type: "tactic",
+                tankType: "heavy",
+                tier: "7-10",
+                tacticType: "defense",
+                description: "Поворот корпуса под углом 30-45° к противнику для увеличения эффективной толщины брони. Критически важно для тяжёлых танков.",
+                tips: [
+                    "Поворачивайте корпус при каждом выстреле",
+                    "Скрывайте НЛД за складками местности",
+                    "Используйте вместе с 'ёлочкой' ВЛД",
+                    "Не поворачивайтесь бортом к противнику"
+                ]
+            },
+            {
+                id: 7,
+                title: "Засвет разведчиком",
+                type: "tactic",
+                tankType: "light",
+                tier: "4-10",
+                tacticType: "recon",
+                description: "Пассивный и активный засвет противника для передачи информации команде и обеспечения огня ПТ-САУ и артиллерии.",
+                tips: [
+                    "Используйте пассивный засвет из кустов",
+                    "Не стреляйте - это снимает маскировку",
+                    "Держите дистанцию 250-350м от противника",
+                    "Имейте несколько позиций для отступления"
+                ]
+            },
+            {
+                id: 8,
+                title: "Игра от кустов (кустопад)",
+                type: "tactic",
+                tankType: "td",
+                tier: "5-10",
+                tacticType: "support",
+                description: "Стрельба по противнику через кусты, оставаясь при этом незамеченным. Требует понимания механики обзора.",
+                tips: [
+                    "Держите дистанцию 50м+ от края кустов",
+                    "Используйте стереотрубу или обзорное оборудование",
+                    "Не двигайтесь после выстрела",
+                    "Имейте союзника-разведчика для засвета"
+                ]
+            },
+            {
+                id: 9,
+                title: "Смена позиций",
+                type: "tactic",
+                tankType: "medium",
+                tier: "7-10",
+                tacticType: "flank",
+                description: "Постоянная ротация между укрытиями для избежания фокуса и сохранения живучести. Основа игры на средних танках.",
+                tips: [
+                    "Планируйте маршрут отступления заранее",
+                    "Не стойте на одном месте дольше 30 секунд",
+                    "Используйте складки местности",
+                    "Стреляйте и сразу уходите в укрытие"
+                ]
+            },
+            {
+                id: 10,
+                title: "Удержание высоты",
+                type: "tactic",
+                tankType: "td",
+                tier: "5-10",
+                tacticType: "defense",
+                description: "Занятие возвышенностей для получения преимущества в обзоре и уменьшения силуэта противника.",
+                tips: [
+                    "Контролируйте ключевые высоты на карте",
+                    "Опускайте орудие вниз для уменьшения силуэта",
+                    "Используйте преимущество обзора",
+                    "Прикрывайте союзников на нижних позициях"
+                ]
+            },
+            {
+                id: 11,
+                title: "Тактика 'Ёлочка'",
+                type: "tactic",
+                tankType: "heavy",
+                tier: "8-10",
+                tacticType: "defense",
+                description: "Наклон корпуса назад для увеличенияeffective толщины ВЛД. Используется совместно с 'ромбом'.",
+                tips: [
+                    "Отъезжайте назад к склону или зданию",
+                    "Наклоняйте корпус назад",
+                    "Эффективно против БС и ОФ снарядов",
+                    "Снижает подвижность - используйте с умом"
+                ]
+            },
+            {
+                id: 12,
+                title: "Захват базы втроём",
+                type: "tactic",
+                tankType: "medium",
+                tier: "5-10",
+                tacticType: "attack",
+                description: "Координированный захват ключевой точки тремя танками с разных направлений для быстрого захвата.",
+                tips: [
+                    "Заходите с трёх сторон одновременно",
+                    "Один танк - засвет, два - огонь",
+                    "Имейте план отступления",
+                    "Не задерживайтесь после захвата"
+                ]
+            },
+
+            // === КАРТЫ ===
+            {
+                id: 101,
+                title: "Химмельсдорф",
+                type: "map",
+                mapName: "Химмельсдорф",
+                description: "Классическая городская карта с узкими улицами и множеством укрытий. Преимущество у тяжёлых танков и ПТ-САУ.",
+                tips: [
+                    "Контролируйте центр и перекрёстки",
+                    "Используйте здания для укрытия",
+                    "Будьте готовы к ближнему бою",
+                    "Не выезжайте на открытые пространства без поддержки"
+                ]
+            },
+            {
+                id: 102,
+                title: "Прохоровка",
+                type: "map",
+                mapName: "Прохоровка",
+                description: "Открытая степная карта с минимальным количеством укрытий. Преимущество у техники с хорошей маскировкой и дальностью стрельбы.",
+                tips: [
+                    "Используйте кусты для маскировки",
+                    "Держитесь на расстоянии 300м+",
+                    "Координируйте действия с командой",
+                    "Избегайте одиночных вылазок"
+                ]
+            },
+            {
+                id: 103,
+                title: "Малиновка",
+                type: "map",
+                mapName: "Малиновка",
+                description: "Смешанная карта с открытыми пространствами и укрытиями. Универсальна для всех типов техники.",
+                tips: [
+                    "Контролируйте холмы в центре",
+                    "Лёгкие танки - разведка флангов",
+                    "Тяжёлые - удержание ключевых точек",
+                    "ПТ-САУ - поддержка с возвышенностей"
+                ]
+            },
+            {
+                id: 104,
+                title: "Рудеки",
+                type: "map",
+                mapName: "Рудеки",
+                description: "Карта с перепадом высот и несколькими ключевыми точками. Требует контроля высот.",
+                tips: [
+                    "Захватите высоту в центре",
+                    "Контролируйте перевалы",
+                    "ПТ-САУ эффективны на возвышенностях",
+                    "Избегайте низин без поддержки"
+                ]
+            },
+            {
+                id: 105,
+                title: "Эль-Халлуф",
+                type: "map",
+                mapName: "Эль-Халлуф",
+                description: "Пустынная карта с песчаными дюнами и редкими укрытиями. Высокая мобильность важна.",
+                tips: [
+                    "Используйте дюны для маскировки",
+                    "Контролируйте оазисы",
+                    "Средние танки доминируют на этой карте",
+                    "Быстрая смена позиций - ключ к победе"
+                ]
+            },
+            {
+                id: 106,
+                title: "Аэродром",
+                type: "map",
+                mapName: "Аэродром",
+                description: "Карта с аэродромом в центре и ангарами как укрытиями. Смешанный тип боя.",
+                tips: [
+                    "Контролируйте ангары",
+                    "Используйте самолёты как укрытия",
+                    "Лёгкие танки - разведка через центр",
+                    "Тяжёлые - оборона флангов"
+                ]
+            },
+            {
+                id: 107,
+                title: "Перевал",
+                type: "map",
+                mapName: "Перевал",
+                description: "Горная карта с узкими проходами и перепадом высот. Преимущество у техники с хорошим УВН.",
+                tips: [
+                    "Контролируйте перевал в центре",
+                    "Используйте УВН для стрельбы с высот",
+                    "Избегайте застревания в низинах",
+                    "Тяжёлые танки - оборона проходов"
+                ]
+            },
+            {
+                id: 108,
+                title: "Ласвиль",
+                type: "map",
+                mapName: "Ласвиль",
+                description: "Городская карта с многоэтажными зданиями и узкими улицами. Ближний бой и засады.",
+                tips: [
+                    "Используйте здания для укрытия",
+                    "Ожидайте противника за углами",
+                    "ПТ-САУ - засады на перекрёстках",
+                    "Лёгкие танки - разведка переулков"
+                ]
+            },
+            {
+                id: 109,
+                title: "Карелия",
+                type: "map",
+                mapName: "Карелия",
+                description: "Лесистая карта с озёрами и редкими полянами. Маскировка и кусты - ключевые факторы.",
+                tips: [
+                    "Используйте лес для маскировки",
+                    "Контролируйте поляны",
+                    "ПТ-САУ - стрельба из леса",
+                    "Лёгкие танки - разведка через лес"
+                ]
+            },
+            {
+                id: 110,
+                title: "Фьорды",
+                type: "map",
+                mapName: "Фьорды",
+                description: "Скандинавская карта с узкими проливами и скалами. Ограниченная мобильность.",
+                tips: [
+                    "Контролируйте проливы",
+                    "Тяжёлые танки - оборона узких мест",
+                    "Используйте скалы как укрытия",
+                    "Не заходите в тупики"
+                ]
+            },
+            {
+                id: 111,
+                title: "Жемчужная река",
+                type: "map",
+                mapName: "Жемчужная река",
+                description: "Карта с рекой посередине и мостами для перехода. Контроль мостов критически важен.",
+                tips: [
+                    "Контролируйте мосты",
+                    "Не переходите реку в одиночку",
+                    "ПТ-САУ - прикрытие переправы",
+                    "Лёгкие танки - разведка бродов"
+                ]
+            },
+            {
+                id: 112,
+                title: "Степь",
+                type: "map",
+                mapName: "Степь",
+                description: "Открытая равнинная карта с редкими укрытиями. Дальний бой и маскировка.",
+                tips: [
+                    "Держите дистанцию 400м+",
+                    "Используйте кусты для маскировки",
+                    "ПТ-САУ доминируют на этой карте",
+                    "Избегайте ближнего боя"
+                ]
+            },
+
+            // === ТАНКИ ===
+            {
+                id: 201,
+                title: "МС-1",
+                type: "tank",
+                tankName: "МС-1",
+                tankType: "light",
+                nation: "ussr",
+                tier: "1-3",
+                description: "Начальный советский лёгкий танк. Хорошая подвижность, слабая броня и вооружение.",
+                stats: { damage: 25, armor: 15, speed: 35, accuracy: 60 },
+                tips: [
+                    "Используйте скорость для фланговых атак",
+                    "Не стойте на месте - вас легко поразить",
+                    "Цельтесь в модули и гусеницы",
+                    "Играйте в команде с другими лёгкими танками"
+                ]
+            },
+            {
+                id: 202,
+                title: "БТ-7",
+                type: "tank",
+                tankName: "БТ-7",
+                tankType: "light",
+                nation: "ussr",
+                tier: "4-6",
+                description: "Быстрый советский лёгкий танк с отличной подвижностью. Один из самых скоростных танков в игре.",
+                stats: { damage: 45, armor: 20, speed: 95, accuracy: 65 },
+                tips: [
+                    "Используйте максимальную скорость для разведки",
+                    "Засвечивайте противника из кустов",
+                    "Не вступайте в бой с тяжёлыми танками",
+                    "Цельтесь в гусеницы для остановки врага"
+                ]
+            },
+            {
+                id: 203,
+                title: "Т-54",
+                type: "tank",
+                tankName: "Т-54",
+                tankType: "medium",
+                nation: "ussr",
+                tier: "9-10",
+                description: "Универсальный советский средний танк с хорошим балансом скорости, брони и огневой мощи. Низкий силуэт.",
+                stats: { damage: 250, armor: 180, speed: 70, accuracy: 78 },
+                tips: [
+                    "Используйте низкий силуэт для маскировки",
+                    "Играйте от рельефа",
+                    "Поддерживайте тяжёлые танки",
+                    "Избегайте лобовых столкновений с ПТ-САУ"
+                ]
+            },
+            {
+                id: 204,
+                title: "ИС-7",
+                type: "tank",
+                tankName: "ИС-7",
+                tankType: "heavy",
+                nation: "ussr",
+                tier: "9-10",
+                description: "Мощный советский тяжёлый танк с толстой лобовой бронёй и скорострельным орудием. Идеален для прорыва.",
+                stats: { damage: 490, armor: 320, speed: 55, accuracy: 72 },
+                tips: [
+                    "Используйте толстую лобовую броню",
+                    "Держите ромб для увеличения защиты",
+                    "Поддерживайте союзников в атаке",
+                    "Бейте в НЛД противника - слабая зона"
+                ]
+            },
+            {
+                id: 205,
+                title: "Объект 140",
+                type: "tank",
+                tankName: "Объект 140",
+                tankType: "medium",
+                nation: "ussr",
+                tier: "9-10",
+                description: "Скоростной советский средний танк с отличным УВН и хорошей динамикой. Универсал для любых задач.",
+                stats: { damage: 390, armor: 185, speed: 80, accuracy: 80 },
+                tips: [
+                    "Используйте скорость для смены позиций",
+                    "Отличный УВН позволяет играть от холмов",
+                    "Поддерживайте тяжёлые танки",
+                    "Избегайте позиционного боя"
+                ]
+            },
+            {
+                id: 206,
+                title: "Т-100 ЛТ",
+                type: "tank",
+                tankName: "Т-100 ЛТ",
+                tankType: "light",
+                nation: "ussr",
+                tier: "9-10",
+                description: "Премиум советский лёгкий танк с отличным обзором и маскировкой. Лучший разведчик в игре.",
+                stats: { damage: 250, armor: 140, speed: 85, accuracy: 75 },
+                tips: [
+                    "Используйте максимальную маскировку",
+                    "Пассивный засвет из кустов",
+                    "Не стреляйте без необходимости",
+                    "Имейте стереотрубу в оборудовании"
+                ]
+            },
+            {
+                id: 207,
+                title: "Tiger I",
+                type: "tank",
+                tankName: "Tiger I",
+                tankType: "heavy",
+                nation: "germany",
+                tier: "7-8",
+                description: "Легендарный немецкий тяжёлый танк с точным орудием 88мм. Хорошая броня и точность.",
+                stats: { damage: 240, armor: 200, speed: 45, accuracy: 85 },
+                tips: [
+                    "Используйте точное орудие на дистанции",
+                    "Держите ромб для усиления брони",
+                    "Избегайте ближнего боя",
+                    "Цельтесь в слабые зоны противника"
+                ]
+            },
+            {
+                id: 208,
+                title: "E 100",
+                type: "tank",
+                tankName: "E 100",
+                tankType: "heavy",
+                nation: "germany",
+                tier: "9-10",
+                description: "Тяжёлый немецкий танк с мощным орудием 150мм и толстой бронёй. Медленный, но смертоносный.",
+                stats: { damage: 750, armor: 350, speed: 35, accuracy: 75 },
+                tips: [
+                    "Используйте мощное орудие для альфа-страйка",
+                    "Играйте от укрытий - низкая скорость",
+                    "Держите ромб для защиты",
+                    "Поддерживайте союзников огнём"
+                ]
+            },
+            {
+                id: 209,
+                title: "Jagdpanther",
+                type: "tank",
+                tankName: "Jagdpanther",
+                tankType: "td",
+                nation: "germany",
+                tier: "7-8",
+                description: "Немецкая ПТ-САУ с отличным орудием и хорошей маскировкой. Универсальна на средних дистанциях.",
+                stats: { damage: 390, armor: 150, speed: 50, accuracy: 88 },
+                tips: [
+                    "Используйте точное орудие на дистанции",
+                    "Играйте от кустов для маскировки",
+                    "Не выезжайте на открытые пространства",
+                    "Координируйте действия с разведчиками"
+                ]
+            },
+            {
+                id: 210,
+                title: "M48 Patton",
+                type: "tank",
+                tankName: "M48 Patton",
+                tankType: "medium",
+                nation: "usa",
+                tier: "9-10",
+                description: "Американский средний танк с отличным обзором и точным орудием. Хорошая универсальность.",
+                stats: { damage: 320, armor: 200, speed: 72, accuracy: 82 },
+                tips: [
+                    "Используйте отличный обзор",
+                    "Играйте на средних дистанциях",
+                    "Поддерживайте тяжёлые танки",
+                    "Избегайте лобовых столкновений"
+                ]
+            },
+            {
+                id: 211,
+                title: "T110E5",
+                type: "tank",
+                tankName: "T110E5",
+                tankType: "heavy",
+                nation: "usa",
+                tier: "9-10",
+                description: "Американский тяжёлый танк с башней-крепостью и хорошим УВН. Универсал для любых задач.",
+                stats: { damage: 400, armor: 310, speed: 55, accuracy: 78 },
+                tips: [
+                    "Используйте крепкую башню",
+                    "Играйте от рельефа",
+                    "УВН позволяет стрелять из-за холмов",
+                    "Поддерживайте союзников"
+                ]
+            },
+            {
+                id: 212,
+                title: "AMX 13 75",
+                type: "tank",
+                tankName: "AMX 13 75",
+                tankType: "light",
+                nation: "france",
+                tier: "7-8",
+                description: "Французский лёгкий танк с барабаном заряжания на 3 снаряда. Может нанести 900 урона за барабан.",
+                stats: { damage: 240, armor: 60, speed: 80, accuracy: 70 },
+                tips: [
+                    "Используйте барабан для альфа-страйка",
+                    "Перезаряжайтесь в укрытии",
+                    "Не вступайте в затяжные бои",
+                    "Цельтесь в слабые зоны после барабана"
+                ]
+            },
+            {
+                id: 213,
+                title: "FV215b",
+                type: "tank",
+                tankName: "FV215b",
+                tankType: "heavy",
+                nation: "uk",
+                tier: "9-10",
+                description: "Британский тяжёлый танк с кормовой башней и точным орудием. Требует особого стиля игры.",
+                stats: { damage: 490, armor: 280, speed: 45, accuracy: 82 },
+                tips: [
+                    "Используйте кормовую башню для стрельбы назад",
+                    "Держите ромб для защиты ВЛД",
+                    "Играйте на средних дистанциях",
+                    "Избегайте ближнего боя"
+                ]
+            },
+            {
+                id: 214,
+                title: "Объект 268",
+                type: "tank",
+                tankName: "Объект 268",
+                tankType: "td",
+                nation: "ussr",
+                tier: "9-10",
+                description: "Советская ПТ-САУ с мощным орудием 152мм и хорошей бронёй. Универсальна на любых дистанциях.",
+                stats: { damage: 750, armor: 220, speed: 55, accuracy: 78 },
+                tips: [
+                    "Используйте мощное орудие для альфа-страйка",
+                    "Играйте от кустов или укрытий",
+                    "Не стойте на одном месте",
+                    "Координируйте действия с командой"
+                ]
+            },
+            {
+                id: 215,
+                title: "Type 61",
+                type: "tank",
+                tankName: "Type 61",
+                tankType: "medium",
+                nation: "japan",
+                tier: "9-10",
+                description: "Японский средний танк с отличным УВН и точным орудием. Хорош для игры от рельефа.",
+                stats: { damage: 390, armor: 150, speed: 65, accuracy: 85 },
+                tips: [
+                    "Используйте отличный УВН",
+                    "Играйте от холмов и укрытий",
+                    "Не вступайте в ближний бой",
+                    "Поддерживайте союзников огнём"
+                ]
+            },
+
+            // === ОБОРУДОВАНИЕ ===
+            {
+                id: 301,
+                title: "Стереотруба",
+                type: "equipment",
+                applicableTo: ["light", "td", "medium"],
+                description: "Увеличивает обзор на 25% при стоянии на месте более 3 секунд. Критически важно для разведчиков и ПТ-САУ.",
+                tips: [
+                    "Устанавливайте на лёгкие танки и ПТ-САУ",
+                    "Работает только в статичном положении",
+                    "Комбинируйте с навыком 'Радиоперехват'",
+                    "Не используйте на активных танках"
+                ]
+            },
+            {
+                id: 302,
+                title: "Вентиляция",
+                type: "equipment",
+                applicableTo: ["light", "medium", "heavy", "td"],
+                description: "Увеличивает все характеристики экипажа на 5%. Универсальное оборудование для любого танка.",
+                tips: [
+                    "Универсально для всех танков",
+                    "Увеличивает все навыки экипажа",
+                    "Хорошо сочетается с обученным экипажем",
+                    "Особенно эффективно на топовых танках"
+                ]
+            },
+            {
+                id: 303,
+                title: "Досылатель",
+                type: "equipment",
+                applicableTo: ["medium", "heavy", "td"],
+                description: "Уменьшает время перезарядки орудия на 10%. Критически важно для увеличения ДПМ.",
+                tips: [
+                    "Устанавливайте на танки с долгим перезарядом",
+                    "Особенно эффективно на ПТ-САУ",
+                    "Увеличивает ДПМ на 10%",
+                    "Не используйте на барабанных танках"
+                ]
+            },
+            {
+                id: 304,
+                title: "Усиленные приводы наводки",
+                type: "equipment",
+                applicableTo: ["medium", "td"],
+                description: "Уменьшает время сведения орудия на 10%. Улучшает точность в движении и после поворота.",
+                tips: [
+                    "Устанавливайте на танки с долгим сведением",
+                    "Эффективно на средних танках",
+                    "Улучшает стрельбу в движении",
+                    "Комбинируйте с навыком 'Плавный поворот'"
+                ]
+            },
+            {
+                id: 305,
+                title: "Просветлённая оптика",
+                type: "equipment",
+                applicableTo: ["light", "medium", "td"],
+                description: "Увеличивает обзор на 10% в движении и на месте. Универсальное оборудование для разведки.",
+                tips: [
+                    "Работает в движении и на месте",
+                    "Универсально для разведывательных танков",
+                    "Хорошая замена стереотрубе для активных танков",
+                    "Комбинируйте с навыками обзора"
+                ]
+            },
+            {
+                id: 306,
+                title: "Орtodоксальный стабилизатор",
+                type: "equipment",
+                applicableTo: ["medium", "heavy"],
+                description: "Уменьшает разброс в движении и при поворотах башни. Улучшает точность стрельбы на ходу.",
+                tips: [
+                    "Устанавливайте на активные средние танки",
+                    "Улучшает точность в движении",
+                    "Эффективно для прорыва",
+                    "Комбинируйте с приводами наводки"
+                ]
+            },
+            {
+                id: 307,
+                title: "Улучшенная броня",
+                type: "equipment",
+                applicableTo: ["heavy", "medium"],
+                description: "Увеличивает прочность модулей и HP танка. Повышает живучесть в бою.",
+                tips: [
+                    "Устанавливайте на тяжёлые танки",
+                    "Увеличивает HP на 5-7%",
+                    "Защищает модули от повреждений",
+                    "Эффективно в позиционном бою"
+                ]
+            },
+            {
+                id: 308,
+                title: "Маскировочная сеть",
+                type: "equipment",
+                applicableTo: ["td", "light"],
+                description: "Увеличивает маскировку на 25% при стоянии на месте. Критически важно для ПТ-САУ.",
+                tips: [
+                    "Устанавливайте на ПТ-САУ",
+                    "Работает только в статичном положении",
+                    "Комбинируйте с кустами для максимальной маскировки",
+                    "Не используйте на активных танках"
+                ]
+            },
+
+            // === РАСХОДНИКИ ===
+            {
+                id: 401,
+                title: "Ремкомплект (малый)",
+                type: "consumable",
+                description: "Восстанавливает разрушенные модули и лечит раненого члена экипажа. Базовый расходник для выживания.",
+                tips: [
+                    "Используйте при разрушении орудия или башни",
+                    "Лечит раненого наводчика для восстановления урона",
+                    "Имейте в запасе для критических ситуаций",
+                    "Малый ремкомплект - одноразовый"
+                ]
+            },
+            {
+                id: 402,
+                title: "Аптечка (малая)",
+                type: "consumable",
+                description: "Лечит одного раненого члена экипажа. Критически важно при потере наводчика или механика.",
+                tips: [
+                    "Используйте при ранении наводчика",
+                    "Критично при потере механика-водителя",
+                    "Малая аптечка - одноразовая",
+                    "Имейте в запасе для боя"
+                ]
+            },
+            {
+                id: 403,
+                title: "Огнетушитель",
+                type: "consumable",
+                description: "Тушит пожар в танке и предотвращает детонацию боеукладки. Спасает от неминуемой гибели.",
+                tips: [
+                    "Используйте немедленно при пожаре",
+                    "Предотвращает детонацию боеукладки",
+                    "Обязателен для танков с бензиновым двигателем",
+                    "Малый огнетушитель - одноразовый"
+                ]
+            },
+            {
+                id: 404,
+                title: "Ручной огнетушитель",
+                type: "consumable",
+                description: "Премиум огнетушитель многоразового использования. Тушит пожар и снижает урон от возгорания.",
+                tips: [
+                    "Многоразовое использование",
+                    "Снижает урон от пожара",
+                    "Экономически выгоден на длинной дистанции",
+                    "Обязателен для премиум аккаунтов"
+                ]
+            },
+            {
+                id: 405,
+                title: "Боеукладка",
+                type: "consumable",
+                description: "Уменьшает шанс детонации боеукладки и урона от пожара. Повышает живучесть танка.",
+                tips: [
+                    "Устанавливайте на танки с частыми пожарами",
+                    "Снижает шанс детонации",
+                    "Особенно важно для французских танков",
+                    "Эффективно в сочетании с огнетушителем"
+                ]
+            },
+            {
+                id: 406,
+                title: "Премиум снаряды",
+                type: "consumable",
+                description: "Бронебойные или кумулятивные снаряды с повышенным пробитием. Для борьбы с тяжёлой бронёй.",
+                tips: [
+                    "Используйте против тяжёлых танков",
+                    "Цельтесь в слабые зоны",
+                    "Имейте запас на бой",
+                    "Экономьте на слабых противниках"
+                ]
+            }
+        ];
+
+        const quickSearches = [
+            "ромб", "кустопад", "засвет", "фланг", "ПТ-САУ", "разведка", "ИС-7", "Т-54", "Химмельсдорф", "оборона", "атака"
+        ];
+
+        let currentCategory = 'all';
+
+        function initApp() {
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const tankTypeFilter = document.getElementById('tankType');
+            const nationFilter = document.getElementById('nation');
+            const tierFilter = document.getElementById('tier');
+            const tacticTypeFilter = document.getElementById('tacticType');
+            const quickTagsContainer = document.getElementById('quickTags');
+            const categoryTabs = document.querySelectorAll('.category-tab');
+
+            // Быстрые теги
+            quickSearches.forEach(tag => {
+                const tagEl = document.createElement('div');
+                tagEl.className = 'quick-tag';
+                tagEl.textContent = tag;
+                tagEl.addEventListener('click', () => {
+                    searchInput.value = tag;
+                    performSearch();
+                });
+                quickTagsContainer.appendChild(tagEl);
+            });
+
+            // Категории
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentCategory = tab.dataset.category;
+                    performSearch();
+                });
+            });
+
+            function updateStats() {
+                document.getElementById('totalTactics').textContent = database.filter(i => i.type === 'tactic').length;
+                document.getElementById('totalMaps').textContent = database.filter(i => i.type === 'map').length;
+                document.getElementById('totalTanks').textContent = database.filter(i => i.type === 'tank').length;
+                document.getElementById('totalEquipment').textContent = database.filter(i => i.type === 'equipment').length;
+                document.getElementById('totalConsumables').textContent = database.filter(i => i.type === 'consumable').length;
+            }
+
+            function performSearch() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const tankType = tankTypeFilter.value;
+                const nation = nationFilter.value;
+                const tier = tierFilter.value;
+                const tacticType = tacticTypeFilter.value;
+
+                let results = database.filter(item => {
+                    // Фильтр по категории
+                    if (currentCategory !== 'all' && item.type !== currentCategory) {
+                        return false;
+                    }
+
+                    let matches = true;
+
+                    // Поиск по тексту
+                    if (searchTerm) {
+                        const searchIn = `${item.title} ${item.description || ''} ${item.mapName || ''} ${item.tankName || ''} ${(item.tips || []).join(' ')}`.toLowerCase();
+                        matches = matches && searchIn.includes(searchTerm);
+                    }
+
+                    // Фильтры
+                    if (tankType && item.tankType) {
+                        matches = matches && item.tankType === tankType;
+                    }
+
+                    if (nation && item.nation) {
+                        matches = matches && item.nation === nation;
+                    }
+
+                    if (tier && item.tier) {
+                        matches = matches && item.tier === tier;
+                    }
+
+                    if (tacticType && item.tacticType) {
+                        matches = matches && item.tacticType === tacticType;
+                    }
+
+                    // Для оборудования - фильтр по типу техники
+                    if (tankType && item.type === 'equipment' && item.applicableTo) {
+                        matches = matches && item.applicableTo.includes(tankType);
+                    }
+
+                    return matches;
+                });
+
+                displayResults(results);
+            }
+
+            function displayResults(results) {
+                const resultsContainer = document.getElementById('results');
+                
+                if (results.length === 0) {
+                    resultsContainer.innerHTML = '<div class="no-results">🔍 Ничего не найдено. Попробуйте изменить параметры поиска.</div>';
+                    return;
+                }
+
+                resultsContainer.innerHTML = results.map(item => {
+                    let typeLabel = '';
+                    let typeClass = '';
+
+                    switch(item.type) {
+                        case 'tactic': typeLabel = 'ТАКТИКА'; typeClass = 'type-tactic'; break;
+                        case 'map': typeLabel = 'КАРТА'; typeClass = 'type-map'; break;
+                        case 'tank': typeLabel = 'ТЕХНИКА'; typeClass = 'type-tank'; break;
+                        case 'equipment': typeLabel = 'ОБОРУДОВАНИЕ'; typeClass = 'type-equipment'; break;
+                        case 'consumable': typeLabel = 'РАСХОДНИК'; typeClass = 'type-consumable'; break;
+                    }
+
+                    let metaHtml = '';
+                    if (item.tankType) {
+                        const typeNames = {
+                            'light': 'Лёгкий танк',
+                            'medium': 'Средний танк',
+                            'heavy': 'Тяжёлый танк',
+                            'td': 'ПТ-САУ'
+                        };
+                        metaHtml += `<div class="meta-item">🎯 ${typeNames[item.tankType]}</div>`;
+                    }
+                    if (item.nation) {
+                        const nationNames = {
+                            'ussr': '🇷🇺 СССР',
+                            'germany': '🇩🇪 Германия',
+                            'usa': '🇺🇸 США',
+                            'uk': '🇬🇧 Великобритания',
+                            'france': '🇫🇷 Франция',
+                            'japan': '🇯🇵 Япония',
+                            'china': '🇨🇳 Китай'
+                        };
+                        metaHtml += `<div class="meta-item">${nationNames[item.nation]}</div>`;
+                    }
+                    if (item.tier) {
+                        metaHtml += `<div class="meta-item">⭐ Уровень: ${item.tier}</div>`;
+                    }
+                    if (item.tacticType) {
+                        const tacticNames = {
+                            'attack': 'Атака',
+                            'defense': 'Оборона',
+                            'flank': 'Фланг',
+                            'support': 'Поддержка',
+                            'recon': 'Разведка'
+                        };
+                        metaHtml += `<div class="meta-item">⚔️ ${tacticNames[item.tacticType]}</div>`;
+                    }
+                    if (item.applicableTo) {
+                        const typeNames = {
+                            'light': 'ЛТ',
+                            'medium': 'СТ',
+                            'heavy': 'ТТ',
+                            'td': 'ПТ'
+                        };
+                        const applicable = item.applicableTo.map(t => typeNames[t]).join(', ');
+                        metaHtml += `<div class="meta-item">🔧 Для: ${applicable}</div>`;
+                    }
+
+                    let statsHtml = '';
+                    if (item.stats) {
+                        statsHtml = `
+                            <div class="tank-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value">${item.stats.damage}</div>
+                                    <div class="stat-name">Урон</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${item.stats.armor}</div>
+                                    <div class="stat-name">Броня</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${item.stats.speed}</div>
+                                    <div class="stat-name">Скорость</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${item.stats.accuracy}</div>
+                                    <div class="stat-name">Точность</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="result-card">
+                            <div class="result-header">
+                                <div class="result-title">${item.title}</div>
+                                <div class="result-type ${typeClass}">${typeLabel}</div>
+                            </div>
+                            ${metaHtml ? `<div class="result-meta">${metaHtml}</div>` : ''}
+                            <div class="result-description">${item.description}</div>
+                            ${statsHtml}
+                            ${item.tips ? `
+                                <div class="result-tips">
+                                    <h4>💡 Советы:</h4>
+                                    <ul>
+                                        ${item.tips.map(tip => `<li>${tip}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            searchBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                performSearch();
+            });
+
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performSearch();
+                }
+            });
+
+            // Живой поиск
+            searchInput.addEventListener('input', function() {
+                performSearch();
+            });
+
+            tankTypeFilter.addEventListener('change', performSearch);
+            nationFilter.addEventListener('change', performSearch);
+            tierFilter.addEventListener('change', performSearch);
+            tacticTypeFilter.addEventListener('change', performSearch);
+
+            updateStats();
+            performSearch();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
